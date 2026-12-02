@@ -48,6 +48,9 @@ public:
 	virtual ucstring getTypeDescription(void) const;
 	virtual bool usesLDLModel(void) const { return true; }
 	virtual bool usesTREModel(void) const { return false; }
+	// Why the last doExport failed, for the user; empty if there is nothing to
+	// show.
+	virtual const ucstring &getErrorMessage(void) const { return m_errorMessage; }
 protected:
 	LDLCamera m_camera;
 	TCFloat m_rotationMatrix[16];
@@ -75,6 +78,7 @@ protected:
 	std::string m_appVersion;
 	std::string m_appUrl;
 	std::string m_appCopyright;
+	ucstring m_errorMessage;
 
 	mutable LDExporterSettingList m_settings;
 	mutable bool m_settingsInitialized;
@@ -86,6 +90,8 @@ protected:
 	virtual int runInternal(LDExporter *pExporter);
 	static std::string getFilename(void);
 	TCFloat getHFov(void);
+	void getCameraVectors(double location[3], double lookAt[3],
+		double up[3]) const;
 	virtual LDExporterSetting *addSettingGroup(CUCSTR name) const;
 	virtual bool addSetting(LDExporterSetting *pGroup,
 		const LDExporterSetting &setting) const;

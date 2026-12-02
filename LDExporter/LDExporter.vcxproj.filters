@@ -23,6 +23,9 @@
     <ClCompile Include="LDPovExporter.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="LDEyesightExporter.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="LDStlExporter.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -38,6 +41,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="LDPovExporter.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="LDEyesightExporter.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="LDStlExporter.h">

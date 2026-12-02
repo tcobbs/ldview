@@ -9,6 +9,8 @@
 /* Begin PBXBuildFile section */
 		1F10E65D0E04DAF900E227DD /* LDExporterSetting.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 1F10E6590E04DAF900E227DD /* LDExporterSetting.cpp */; };
 		1F10E65E0E04DAF900E227DD /* LDExporterSetting.h in Headers */ = {isa = PBXBuildFile; fileRef = 1F10E65A0E04DAF900E227DD /* LDExporterSetting.h */; };
+		E5E1C0010000000000000001 /* LDEyesightExporter.cpp in Sources */ = {isa = PBXBuildFile; fileRef = E5E1C0010000000000000003 /* LDEyesightExporter.cpp */; };
+		E5E1C0010000000000000002 /* LDEyesightExporter.h in Headers */ = {isa = PBXBuildFile; fileRef = E5E1C0010000000000000004 /* LDEyesightExporter.h */; };
 		1F10E65F0E04DAF900E227DD /* LDStlExporter.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 1F10E65B0E04DAF900E227DD /* LDStlExporter.cpp */; };
 		1F10E6600E04DAF900E227DD /* LDStlExporter.h in Headers */ = {isa = PBXBuildFile; fileRef = 1F10E65C0E04DAF900E227DD /* LDStlExporter.h */; };
 		1F2DD23D0DE15D0D00C675D7 /* LDExporter.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 1F2DD2390DE15D0D00C675D7 /* LDExporter.cpp */; };
@@ -28,6 +30,8 @@
 		1058C7B1FEA5585E11CA2CBB /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = /System/Library/Frameworks/Cocoa.framework; sourceTree = "<absolute>"; };
 		1F10E6590E04DAF900E227DD /* LDExporterSetting.cpp */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.cpp.cpp; name = LDExporterSetting.cpp; path = ../../LDExporter/LDExporterSetting.cpp; sourceTree = SOURCE_ROOT; };
 		1F10E65A0E04DAF900E227DD /* LDExporterSetting.h */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.h; name = LDExporterSetting.h; path = ../../LDExporter/LDExporterSetting.h; sourceTree = SOURCE_ROOT; };
+		E5E1C0010000000000000003 /* LDEyesightExporter.cpp */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.cpp.cpp; name = LDEyesightExporter.cpp; path = ../../LDExporter/LDEyesightExporter.cpp; sourceTree = SOURCE_ROOT; };
+		E5E1C0010000000000000004 /* LDEyesightExporter.h */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.h; name = LDEyesightExporter.h; path = ../../LDExporter/LDEyesightExporter.h; sourceTree = SOURCE_ROOT; };
 		1F10E65B0E04DAF900E227DD /* LDStlExporter.cpp */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.cpp.cpp; name = LDStlExporter.cpp; path = ../../LDExporter/LDStlExporter.cpp; sourceTree = SOURCE_ROOT; };
 		1F10E65C0E04DAF900E227DD /* LDStlExporter.h */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.h; name = LDStlExporter.h; path = ../../LDExporter/LDStlExporter.h; sourceTree = SOURCE_ROOT; };
 		1F2DD2390DE15D0D00C675D7 /* LDExporter.cpp */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.cpp.cpp; name = LDExporter.cpp; path = ../../LDExporter/LDExporter.cpp; sourceTree = SOURCE_ROOT; };
@@ -96,6 +100,8 @@
 				1F37080115A0CE8F002C73AA /* LDLdrExporter.h */,
 				1F2DD23B0DE15D0D00C675D7 /* LDPovExporter.cpp */,
 				1F2DD23C0DE15D0D00C675D7 /* LDPovExporter.h */,
+				E5E1C0010000000000000003 /* LDEyesightExporter.cpp */,
+				E5E1C0010000000000000004 /* LDEyesightExporter.h */,
 				1F10E65B0E04DAF900E227DD /* LDStlExporter.cpp */,
 				1F10E65C0E04DAF900E227DD /* LDStlExporter.h */,
 			);
@@ -139,6 +145,7 @@
 				1F2DD23E0DE15D0D00C675D7 /* LDExporter.h in Headers */,
 				1F2DD2400DE15D0D00C675D7 /* LDPovExporter.h in Headers */,
 				1F10E65E0E04DAF900E227DD /* LDExporterSetting.h in Headers */,
+				E5E1C0010000000000000002 /* LDEyesightExporter.h in Headers */,
 				1F10E6600E04DAF900E227DD /* LDStlExporter.h in Headers */,
 				1F89FC900F761330001F12AE /* LD3dsExporter.h in Headers */,
 				1F37080315A0CE8F002C73AA /* LDLdrExporter.h in Headers */,
@@ -199,6 +206,7 @@
 				1F2DD23D0DE15D0D00C675D7 /* LDExporter.cpp in Sources */,
 				1F2DD23F0DE15D0D00C675D7 /* LDPovExporter.cpp in Sources */,
 				1F10E65D0E04DAF900E227DD /* LDExporterSetting.cpp in Sources */,
+				E5E1C0010000000000000001 /* LDEyesightExporter.cpp in Sources */,
 				1F10E65F0E04DAF900E227DD /* LDStlExporter.cpp in Sources */,
 				1F89FC8F0F761330001F12AE /* LD3dsExporter.cpp in Sources */,
 				1F37080215A0CE8F002C73AA /* LDLdrExporter.cpp in Sources */,
