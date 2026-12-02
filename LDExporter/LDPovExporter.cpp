@@ -1649,76 +1649,19 @@ void LDPovExporter::getCameraStrings(
 	std::string &lookAtString,
 	std::string &skyString)
 {
-	TCFloat tmpMatrix[16];
-	TCFloat matrix[16];
-	TCFloat centerMatrix[16];
-	TCFloat positionMatrix[16];
-	TCFloat cameraMatrix[16];
-	TCFloat otherMatrix[16] = {1,0,0,0,0,-1,0,0,0,0,-1,0,0,0,0,1};
 	char tmpString[1024];
-	TCVector directionVector = TCVector(0.0f, 0.0f, 1.0f);
-	TCVector locationVector;
-	TCVector lookAtVector;
-	TCVector upVector = TCVector(0.0f, -1.0f, 0.0f);
-	double direction[3];
-	double up[3];
 	double location[3];
-	LDLFacing facing;
 	double lookAt[3];
-	double tempV[3];
+	double up[3];
 	std::string aspectRatio = getAspectRatio();
 
-	TCVector cameraPosition = m_camera.getPosition();
-
-	TCVector::initIdentityMatrix(positionMatrix);
-	positionMatrix[12] = cameraPosition[0] - m_xPan;
-	positionMatrix[13] = -cameraPosition[1] + m_yPan;
-	positionMatrix[14] = -cameraPosition[2];
-	TCVector::initIdentityMatrix(centerMatrix);
-	centerMatrix[12] = m_center[0];
-	centerMatrix[13] = m_center[1];
-	centerMatrix[14] = m_center[2];
-	TCVector::multMatrix(otherMatrix, m_rotationMatrix, tmpMatrix);
-	TCVector::invertMatrix(tmpMatrix, cameraMatrix);
-	TCVector::multMatrix(centerMatrix, cameraMatrix, tmpMatrix);
-	TCVector::multMatrix(tmpMatrix, positionMatrix, matrix);
-
-	facing = m_camera.getFacing();
-	facing[0] = -facing[0];
-	facing.getInverseMatrix(cameraMatrix);
-	TCVector::multMatrix(matrix, cameraMatrix, tmpMatrix);
-	memcpy(matrix, tmpMatrix, sizeof(matrix));
-	cleanupFloats(matrix);
-	locationVector = TCVector(matrix[12], matrix[13], matrix[14]);
-	location[0] = (double)matrix[12];
-	location[1] = (double)matrix[13];
-	location[2] = (double)matrix[14];
-	cleanupFloats(matrix);
+	getCameraVectors(location, lookAt, up);
 	// Note that the location accuracy isn't nearly as important as the
 	// directional accuracy, so we don't have to re-do this string prior
 	// to putting it on the clipboard in the POV code copy.
 	snprintf(tmpString, sizeof(tmpString), "< %s,%s,%s >", ftostr(location[0]).c_str(),
 		ftostr(location[1]).c_str(), ftostr(location[2]).c_str());
 	locationString = tmpString;
-
-	matrix[12] = matrix[13] = matrix[14] = 0.0f;
-	directionVector = directionVector.transformPoint(matrix);
-	upVector = upVector.transformPoint(matrix);
-	// Grab the values prior to normalization.  That will make the
-	// normalization more accurate in double precision.
-	directionVector.upConvert(direction);
-	lookAtVector = locationVector + directionVector *
-		locationVector.length();
-	upVector.upConvert(up);
-	directionVector = directionVector.normalize();
-	upVector = upVector.normalize();
-	cleanupFloats(directionVector, 3);
-	cleanupFloats(upVector, 3);
-	TCVector::doubleNormalize(up);
-	TCVector::doubleNormalize(direction);
-	TCVector::doubleMultiply(direction, tempV,
-		TCVector::doubleLength(location));
-	TCVector::doubleAdd(location, tempV, lookAt);
 	// Re-do the strings with higher accuracy, so they'll be
 	// accepted by POV-Ray.
 	snprintf(tmpString, sizeof(tmpString), "< %s,%s,%s >", ftostr(up[0], 20).c_str(),

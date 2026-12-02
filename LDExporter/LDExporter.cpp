@@ -281,6 +281,79 @@ void LDExporter::dealloc(void)
 	LDLPrimitiveCheck::dealloc();
 }
 
+// Zeroes values that are nearly zero (from LDPovExporter::cleanupFloats).
+static void cleanupCameraFloats(TCFloat *array, int count = 16)
+{
+	for (int i = 0; i < count; i++)
+	{
+		if (fabs(array[i]) < 1e-6)
+		{
+			array[i] = 0.0f;
+		}
+	}
+}
+
+// The camera of the exported view in LDraw coordinates: its location, a point it
+// looks at, and its up vector (normalized). Used by the POV-Ray camera and by the
+// eyesight-ng render.
+void LDExporter::getCameraVectors(
+	double location[3],
+	double lookAt[3],
+	double up[3]) const
+{
+	TCFloat tmpMatrix[16];
+	TCFloat matrix[16];
+	TCFloat centerMatrix[16];
+	TCFloat positionMatrix[16];
+	TCFloat cameraMatrix[16];
+	TCFloat otherMatrix[16] = {1,0,0,0,0,-1,0,0,0,0,-1,0,0,0,0,1};
+	TCFloat rotationMatrix[16];
+	TCVector directionVector = TCVector(0.0f, 0.0f, 1.0f);
+	TCVector upVector = TCVector(0.0f, -1.0f, 0.0f);
+	double direction[3];
+	LDLFacing facing;
+	double tempV[3];
+
+	TCVector cameraPosition = m_camera.getPosition();
+
+	memcpy(rotationMatrix, m_rotationMatrix, sizeof(rotationMatrix));
+	TCVector::initIdentityMatrix(positionMatrix);
+	positionMatrix[12] = cameraPosition[0] - m_xPan;
+	positionMatrix[13] = -cameraPosition[1] + m_yPan;
+	positionMatrix[14] = -cameraPosition[2];
+	TCVector::initIdentityMatrix(centerMatrix);
+	centerMatrix[12] = m_center[0];
+	centerMatrix[13] = m_center[1];
+	centerMatrix[14] = m_center[2];
+	TCVector::multMatrix(otherMatrix, rotationMatrix, tmpMatrix);
+	TCVector::invertMatrix(tmpMatrix, cameraMatrix);
+	TCVector::multMatrix(centerMatrix, cameraMatrix, tmpMatrix);
+	TCVector::multMatrix(tmpMatrix, positionMatrix, matrix);
+
+	facing = m_camera.getFacing();
+	facing[0] = -facing[0];
+	facing.getInverseMatrix(cameraMatrix);
+	TCVector::multMatrix(matrix, cameraMatrix, tmpMatrix);
+	memcpy(matrix, tmpMatrix, sizeof(matrix));
+	cleanupCameraFloats(matrix);
+	location[0] = (double)matrix[12];
+	location[1] = (double)matrix[13];
+	location[2] = (double)matrix[14];
+
+	matrix[12] = matrix[13] = matrix[14] = 0.0f;
+	directionVector = directionVector.transformPoint(matrix);
+	upVector = upVector.transformPoint(matrix);
+	// Grab the values prior to normalization.  That will make the
+	// normalization more accurate in double precision.
+	directionVector.upConvert(direction);
+	upVector.upConvert(up);
+	TCVector::doubleNormalize(up);
+	TCVector::doubleNormalize(direction);
+	TCVector::doubleMultiply(direction, tempV,
+		TCVector::doubleLength(location));
+	TCVector::doubleAdd(location, tempV, lookAt);
+}
+
 // Note: static method.
 int LDExporter::run(void)
 {

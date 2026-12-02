@@ -127,6 +127,7 @@ public:
 	void fileExportOption(void);
 	void file3DSExportOption(void);
 	void fileSTLExportOption(void);
+	void fileEyesightExportOption(void);
 	void doFileJPEGOptions(void);
 	bool fileExists(const char* filename);
 	bool shouldOverwriteFile(char* filename);
