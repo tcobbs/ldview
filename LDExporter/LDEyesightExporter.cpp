@@ -648,6 +648,11 @@ int LDEyesightExporter::runRenderer(const std::vector<std::string> &arguments)
 		std::wstring argument;
 
 		utf8towstring(argument, arguments[i]);
+		// On Windows, utf8towstring() keeps the terminating NUL in the string.
+		while (!argument.empty() && argument[argument.size() - 1] == L'\0')
+		{
+			argument.resize(argument.size() - 1);
+		}
 		appendQuotedArgument(commandLine, argument);
 	}
 	memset(&securityAttributes, 0, sizeof(securityAttributes));
