@@ -42,6 +42,9 @@ protected:
 	long m_background;
 	bool m_groundShadow;
 	long m_studLogo;
+	long m_environmentBrightness;
+	long m_modelLights;
+	long m_lightBeams;
 	long m_device;
 	std::string m_extraArguments;
 	bool m_openImage;

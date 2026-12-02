@@ -154,6 +154,9 @@ void LDEyesightExporter::loadSettings(void)
 	m_background = longForKey("Background", BackgroundEnvironment, false);
 	m_groundShadow = boolForKey("GroundShadow", true, false);
 	m_studLogo = longForKey("StudLogo", 4, false);
+	m_environmentBrightness = longForKey("EnvironmentBrightness", 100, false);
+	m_modelLights = longForKey("ModelLights", 100, false);
+	m_lightBeams = longForKey("LightBeams", 0, false);
 	m_device = longForKey("Device", 0, false);
 	char *extraArguments = stringForKey("ExtraArguments", "", false);
 	m_extraArguments = extraArguments != NULL ? extraArguments : "";
@@ -167,6 +170,18 @@ void LDEyesightExporter::loadSettings(void)
 		m_background > BackgroundTransparent)
 	{
 		m_background = BackgroundEnvironment;
+	}
+	if (m_environmentBrightness < 0)
+	{
+		m_environmentBrightness = 0;
+	}
+	if (m_modelLights < 0)
+	{
+		m_modelLights = 0;
+	}
+	if (m_lightBeams < 0 || m_lightBeams > 50)
+	{
+		m_lightBeams = m_lightBeams < 0 ? 0 : 50;
 	}
 	if (m_device < 0 || m_device >= s_deviceCount)
 	{
@@ -262,6 +277,16 @@ void LDEyesightExporter::initSettings(void) const
 			ls(_UC("EyesightBackgroundTransparent")));
 		setting.selectOption(m_background);
 	}
+	addSetting(pGroup, ls(_UC("EyesightEnvironmentBrightness")),
+		m_environmentBrightness, udKey("EnvironmentBrightness").c_str(), 0L,
+		1000L);
+	m_settings.back().setTooltip("EyesightEnvironmentBrightnessTT");
+	addSetting(pGroup, ls(_UC("EyesightModelLights")), m_modelLights,
+		udKey("ModelLights").c_str(), 0L, 1000L);
+	m_settings.back().setTooltip("EyesightModelLightsTT");
+	addSetting(pGroup, ls(_UC("EyesightLightBeams")), m_lightBeams,
+		udKey("LightBeams").c_str(), 0L, 50L);
+	m_settings.back().setTooltip("EyesightLightBeamsTT");
 	addSetting(pGroup, LDExporterSetting(ls(_UC("EyesightGroundShadow")),
 		m_groundShadow, udKey("GroundShadow").c_str()));
 	addSetting(pGroup, ls(_UC("EyesightStudLogo")), m_studLogo,
@@ -456,6 +481,28 @@ bool LDEyesightExporter::buildArguments(
 	{
 		arguments.push_back("--ldraw-scene");
 		arguments.push_back("plain");
+	}
+	if (s_environments[m_environment] != NULL && m_environmentBrightness != 100)
+	{
+		// The environment's light and background; not the model's own lights.
+		arguments.push_back("--env-intensity");
+		arguments.push_back(numberString(m_environmentBrightness / 100.0));
+	}
+	if (m_modelLights != 100)
+	{
+		// Lights placed in the model (!LEOCAD LIGHT lines, for example from LeoCAD).
+		arguments.push_back("--ldraw-light-intensity");
+		arguments.push_back(numberString(m_modelLights / 100.0));
+	}
+	if (m_lightBeams > 0)
+	{
+		// Visible beams need eyesight-ng's physical light model, in which the
+		// model's lights also shine through transparent parts and light the
+		// ground.
+		arguments.push_back("--legacy");
+		arguments.push_back("false");
+		arguments.push_back("--ldraw-haze");
+		arguments.push_back(numberString(m_lightBeams / 100.0));
 	}
 	if (m_background == BackgroundTransparent)
 	{
