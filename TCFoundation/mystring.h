@@ -40,6 +40,9 @@
 #define ucstrcasecmp strcasecmp
 #endif
 #define sucscanf sscanf
+#ifdef WIN32
+#define GetEnvironmentVariableUC GetEnvironmentVariableA
+#endif // WIN32
 #else // TC_NO_UNICODE
 #define ucstrcmp wcscmp
 #define ucstrstr wcsstr
@@ -57,6 +60,9 @@
 #define ucstrncasecmp wcsncasecmp
 #endif
 #define sucscanf swscanf
+#ifdef WIN32
+#define GetEnvironmentVariableUC GetEnvironmentVariableW
+#endif // WIN32
 #endif // TC_NO_UNICODE
 
 TCExport int ucunlink(const char* filename);
@@ -107,6 +113,8 @@ TCExport char **componentsSeparatedByString(const char* string,
 TCExport wchar_t **componentsSeparatedByString(const wchar_t* string,
 											   const wchar_t* separator,
 											   size_t& count);
+TCExport void componentsSeparatedByString(std::vector<std::string>& result,
+	const std::string& string, const std::string& separator);
 TCExport char *componentsJoinedByString(char** array, size_t count,
 	const char* separator);
 TCExport bool stringHasPrefix(const char* string, const char* prefix);
@@ -241,7 +249,8 @@ typedef std::vector<ucstring> ucstringVector;
 TCExport void mbstoucstring(ucstring &dst, const char *src, int length = -1);
 TCExport int sucprintf(UCSTR buffer, size_t maxLen, CUCSTR format, ...);
 TCExport int vsucprintf(UCSTR buffer, size_t maxLen, CUCSTR format, va_list argPtr);
-TCExport std::string ftostr(double value, int precision = 6);
+TCExport std::string ftostr(double value, int precision = 6,
+	bool useG = false);
 TCExport ucstring ftoucstr(double value, int precision = 6);
 TCExport std::string ltostr(long value);
 TCExport size_t atoszt(const char *value);

@@ -65,10 +65,60 @@ enum
 
 static bool isFile(const std::string &path)
 {
-	struct stat statData;
+	TCStat statData;
 
-	return !path.empty() && stat(path.c_str(), &statData) == 0 &&
+	return !path.empty() && ucstat(path.c_str(), &statData) == 0 &&
 		(statData.st_mode & S_IFDIR) == 0;
+}
+
+#ifdef WIN32
+// The value of an environment variable as UTF-8; empty if it isn't set.
+static std::string environmentVariable(CUCSTR name)
+{
+	DWORD size = GetEnvironmentVariableUC(name, NULL, 0);
+	std::string result;
+
+	if (size > 0)
+	{
+		ucstring value;
+
+		value.resize(size);
+		DWORD length = GetEnvironmentVariableUC(name, &value[0], size);
+		if (length < size)
+		{
+			value.resize(length);
+			ucstringtoutf8(result, value);
+		}
+	}
+	return result;
+}
+#else // WIN32
+// The value of an environment variable; empty if it isn't set.
+static std::string environmentVariable(const char *name)
+{
+	const char *value = getenv(name);
+
+	return value != NULL ? value : "";
+}
+#endif // !WIN32
+
+// The path with ".." and doubled separators resolved by cleanedUpPath().
+// Windows network paths (\\server\share) are kept as they are, because
+// cleanedUpPath() would merge their leading backslashes.
+static std::string cleanPath(const std::string &path)
+{
+#ifdef WIN32
+	if (path.size() >= 2 && (path[0] == '\\' || path[0] == '/') &&
+		(path[1] == '\\' || path[1] == '/'))
+	{
+		return path;
+	}
+#endif // WIN32
+	char *cleaned = cleanedUpPath(path.c_str());
+	std::string result = cleaned;
+
+	delete[] cleaned;
+	return result;
 }
 
 // Splits text at white space; double quotes group words.
@@ -113,14 +163,11 @@ static void splitArguments(
 
 static std::string numberString(double value)
 {
-	char buf[64];
-
 	if (fabs(value) < 1e-9)
 	{
 		value = 0.0;
 	}
-	snprintf(buf, sizeof(buf), "%.6g", value);
-	return buf;
+	return ftostr(value, 6, true);
 }
 
 LDEyesightExporter::LDEyesightExporter(void)
@@ -354,8 +401,8 @@ std::string LDEyesightExporter::getCameraOption(
 	return text;
 }
 
-// The configured executable, else eyesight-ng found in the PATH or in its usual
-// install folders.
+// The configured executable, else eyesight-ng found in the PATH, in ~/bin
+// (not on Windows) or in its usual install folders.
 std::string LDEyesightExporter::findExecutable(void) const
 {
 	if (!m_executable.empty())
@@ -363,49 +410,53 @@ std::string LDEyesightExporter::findExecutable(void) const
 		return m_executable;
 	}
 	std::vector<std::string> names;
+	std::vector<std::string> pathFolders;
 	std::vector<std::string> folders;
-	const char *path = getenv("PATH");
+	// eyesight-ng is the program's name. The executable in every package is
+	// called eyesight (a drop-in name for the renderer it replaces): the
+	// Windows package ships only eyesight.exe, while the Linux deb/rpm
+	// packages and the Homebrew formula also install an eyesight-ng command
+	// next to an eyesight command. So eyesight-ng is tried first, and
+	// eyesight is the fallback.
 #ifdef WIN32
-	const char separator = ';';
+	const char separator[] = ";";
 	const char slash = '\\';
 
-	names.push_back("eyesight.exe");
 	names.push_back("eyesight-ng.exe");
+	names.push_back("eyesight.exe");
+	componentsSeparatedByString(pathFolders, environmentVariable(_UC("PATH")),
+		separator);
 #else // WIN32
-	const char separator = ':';
+	const char separator[] = ":";
 	const char slash = '/';
 
 	names.push_back("eyesight-ng");
 	names.push_back("eyesight");
+	componentsSeparatedByString(pathFolders, environmentVariable("PATH"),
+		separator);
 #endif // !WIN32
-	if (path != NULL)
+	for (size_t i = 0; i < pathFolders.size(); i++)
 	{
-		std::string pathString = path;
-		size_t start = 0;
-
-		while (start <= pathString.size())
+		if (!pathFolders[i].empty())
 		{
-			size_t end = pathString.find(separator, start);
-
-			if (end == std::string::npos)
-			{
-				end = pathString.size();
-			}
-			if (end > start)
-			{
-				folders.push_back(pathString.substr(start, end - start));
-			}
-			start = end + 1;
+			folders.push_back(pathFolders[i]);
 		}
 	}
 #ifdef WIN32
-	const char *programFiles = getenv("ProgramFiles");
+	std::string programFiles = environmentVariable(_UC("ProgramFiles"));
 
-	if (programFiles != NULL)
+	if (!programFiles.empty())
 	{
-		folders.push_back(std::string(programFiles) + "\\eyesight-ng");
+		folders.push_back(programFiles + "\\eyesight-ng");
 	}
-#elif defined(__APPLE__)
+#else // WIN32
+	std::string home = environmentVariable("HOME");
+
+	if (!home.empty())
+	{
+		folders.push_back(home + "/bin");
+	}
+#ifdef __APPLE__
 	// Apps started from the Finder don't get the shell's PATH.
 	folders.push_back("/opt/homebrew/bin");
 	folders.push_back("/usr/local/bin");
@@ -413,17 +464,19 @@ std::string LDEyesightExporter::findExecutable(void) const
 	folders.push_back("/usr/bin");
 	folders.push_back("/opt/eyesight-ng");
 #endif // !__APPLE__
+#endif // !WIN32
 	for (size_t i = 0; i < folders.size(); i++)
 	{
+		std::string folder = folders[i];
+
+		if (folder[folder.size() - 1] != slash)
+		{
+			folder += slash;
+		}
 		for (size_t j = 0; j < names.size(); j++)
 		{
-			std::string candidate = folders[i];
+			std::string candidate = cleanPath(folder + names[j]);
 
-			if (candidate[candidate.size() - 1] != slash)
-			{
-				candidate += slash;
-			}
-			candidate += names[j];
 			if (isFile(candidate))
 			{
 				return candidate;
@@ -756,6 +809,8 @@ void LDEyesightExporter::openImage(void) const
 
 int LDEyesightExporter::runRenderer(const std::vector<std::string> &arguments)
 {
+	// posix_spawnp() takes non-const strings, so pass a modifiable copy.
+	std::vector<std::string> args = arguments;
 	std::vector<char *> argv;
 	int fds[2];
 	posix_spawn_file_actions_t actions;
@@ -767,7 +822,7 @@ int LDEyesightExporter::runRenderer(const std::vector<std::string> &arguments)
 
 	for (size_t i = 0; i < arguments.size(); i++)
 	{
-		argv.push_back(const_cast<char *>(arguments[i].c_str()));
+		argv.push_back(&args[i][0]);
 	}
 	argv.push_back(NULL);
 	if (pipe(fds) != 0)
