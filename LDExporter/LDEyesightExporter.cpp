@@ -56,11 +56,13 @@ static const char *const s_devices[] =
 static const long s_deviceCount =
 	(long)(sizeof(s_devices) / sizeof(s_devices[0]));
 
+// Values are saved and double as option indices: add new ones at the end.
 enum
 {
 	BackgroundEnvironment,
 	BackgroundColor,
 	BackgroundTransparent,
+	BackgroundWhite,
 };
 
 static bool isFile(const std::string &path)
@@ -198,7 +200,7 @@ void LDEyesightExporter::loadSettings(void)
 	m_imageHeight = longForKey("ImageHeight", 0, false);
 	m_samples = longForKey("Samples", 256, false);
 	m_environment = longForKey("Environment", 0, false);
-	m_background = longForKey("Background", BackgroundEnvironment, false);
+	m_background = longForKey("Background", BackgroundWhite, false);
 	m_groundShadow = boolForKey("GroundShadow", true, false);
 	m_studLogo = longForKey("StudLogo", 4, false);
 	m_environmentBrightness = longForKey("EnvironmentBrightness", 100, false);
@@ -214,9 +216,9 @@ void LDEyesightExporter::loadSettings(void)
 		m_environment = 0;
 	}
 	if (m_background < BackgroundEnvironment ||
-		m_background > BackgroundTransparent)
+		m_background > BackgroundWhite)
 	{
-		m_background = BackgroundEnvironment;
+		m_background = BackgroundWhite;
 	}
 	if (m_environmentBrightness < 0)
 	{
@@ -322,6 +324,8 @@ void LDEyesightExporter::initSettings(void) const
 			ls(_UC("EyesightBackgroundColor")));
 		setting.addOption(BackgroundTransparent,
 			ls(_UC("EyesightBackgroundTransparent")));
+		setting.addOption(BackgroundWhite,
+			ls(_UC("EyesightBackgroundWhite")));
 		setting.selectOption(m_background);
 	}
 	addSetting(pGroup, ls(_UC("EyesightEnvironmentBrightness")),
@@ -560,6 +564,11 @@ bool LDEyesightExporter::buildArguments(
 	if (m_background == BackgroundTransparent)
 	{
 		arguments.push_back("--transparent");
+	}
+	else if (m_background == BackgroundWhite)
+	{
+		arguments.push_back("--ldraw-background-color");
+		arguments.push_back("FFFFFF");
 	}
 	else if (m_background == BackgroundColor)
 	{
