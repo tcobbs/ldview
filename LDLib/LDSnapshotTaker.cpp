@@ -39,6 +39,7 @@ using namespace TREGLExtensionsNS;
 #define ET_STL LDrawModelViewer::ExportType::ETStl
 #define ET_3DS LDrawModelViewer::ExportType::ET3ds
 #define ET_POV LDrawModelViewer::ExportType::ETPov
+#define ET_EYESIGHT LDrawModelViewer::ExportType::ETEyesight
 
 #else // USE_CPP11
 
@@ -46,6 +47,7 @@ using namespace TREGLExtensionsNS;
 #define ET_STL LDrawModelViewer::ETStl
 #define ET_3DS LDrawModelViewer::ET3ds
 #define ET_POV LDrawModelViewer::ETPov
+#define ET_EYESIGHT LDrawModelViewer::ETEyesight
 
 #endif // !USE_CPP11
 
@@ -300,6 +302,11 @@ LDrawModelViewer::ExportType LDSnapshotTaker::exportTypeForFilename(
 	{
 		return ET_STL;
 	}
+	else if (stringHasCaseInsensitiveSuffix(filename, ".png"))
+	{
+		// An image: rendered by eyesight-ng.
+		return ET_EYESIGHT;
+	}
 #ifdef EXPORT_3DS
 	else if (stringHasCaseInsensitiveSuffix(filename, ".3ds"))
 	{
@@ -387,6 +394,9 @@ bool LDSnapshotTaker::exportFiles(bool *tried /*= nullptr*/)
 #endif
 			case ET_STL:
 				exportExt = ".stl";
+				break;
+			case ET_EYESIGHT:
+				exportExt = ".png";
 				break;
 #ifdef EXPORT_3DS
 			case ET_3DS:
@@ -588,6 +598,14 @@ bool LDSnapshotTaker::exportFile(
 	// Unfortunately, some of the camera setup is deferred until the first time
 	// the model is drawn, so draw it offscreen before doing the export.
 	renderOffscreenImage();
+	if (m_exportType == ET_EYESIGHT)
+	{
+		// A render takes the camera of the view, so set the view up like a
+		// snapshot of the same size (-SaveWidth, -SaveHeight).
+		m_modelViewer->setWidth(unscale(m_width));
+		m_modelViewer->setHeight(unscale(m_height));
+		m_modelViewer->perspectiveView();
+	}
 	if (zoomToFit)
 	{
 		m_modelViewer->zoomToFit();

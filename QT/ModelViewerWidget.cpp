@@ -2865,6 +2865,17 @@ bool ModelViewerWidget::getSaveFilename(char* saveFilename, int len)
 			exportType = LDrawModelViewer::ET3ds;
 		}
 #endif
+		if (curSaveOp == LDPreferences::SOExport)
+		{
+			// The export filters are listed in ExportType order (see above), so
+			// the filter's position gives the type; their text is localized.
+			int filterIndex = saveDialog->nameFilters().indexOf(filter);
+
+			if (filterIndex >= 0)
+			{
+				exportType = LDrawModelViewer::ETFirst + filterIndex;
+			}
+		}
 		
 		TCUserDefaults::setLongForKey(saveImageType, SAVE_IMAGE_TYPE_KEY,
 			false);
@@ -3028,6 +3039,11 @@ void ModelViewerWidget::fileExportOptionButton()
 		file3DSExportOption();
 	}
 #endif
+	if (saveDialog->nameFilters().indexOf(filter) ==
+		LDrawModelViewer::ETEyesight - LDrawModelViewer::ETFirst)
+	{
+		fileEyesightExportOption();
+	}
 }
 
 void ModelViewerWidget::fileSavesnapshotOptionButton()
@@ -3064,6 +3080,16 @@ void ModelViewerWidget::file3DSExportOption()
 		modelViewer->getExporter((LDrawModelViewer::ExportType)0, true);
 	}
 #endif
+}
+
+void ModelViewerWidget::fileEyesightExportOption()
+{
+	LDViewExportOption eyesightExportOption(mainWindow,modelViewer,LDrawModelViewer::ETEyesight);
+	eyesightExportOption.setWindowTitle("eyesight-ng Render Options");
+	if (eyesightExportOption.exec() == QDialog::Rejected)
+	{
+		modelViewer->getExporter((LDrawModelViewer::ExportType)0,true);
+	}
 }
 
 void ModelViewerWidget::fileSTLExportOption()

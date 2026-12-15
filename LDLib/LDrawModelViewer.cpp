@@ -18,6 +18,7 @@
 #include <LDLoader/LDLModelLine.h>
 #include <LDLoader/LDLConditionalLineLine.h>
 #include <LDExporter/LDPovExporter.h>
+#include <LDExporter/LDEyesightExporter.h>
 #include <LDExporter/LDStlExporter.h>
 #ifdef EXPORT_3DS
 #include <LDExporter/LD3dsExporter.h>
@@ -5069,6 +5070,9 @@ LDExporter *LDrawModelViewer::initExporter(void)
 			exporter = new LD3dsExporter;
 			break;
 #endif // EXPORT_3DS
+		case ETEyesight:
+			exporter = new LDEyesightExporter;
+			break;
 		default:
 			exporter = NULL;
 			break;
@@ -5165,6 +5169,11 @@ int LDrawModelViewer::exportCurModel(
 				else
 				{
 					retValue = exporter->doExport(mainTREModel);
+				}
+				if (retValue != 0 && !exporter->getErrorMessage().empty())
+				{
+					TCAlertManager::sendAlert(alertClass(), this,
+						exporter->getErrorMessage().c_str());
 				}
 				exporter->release();
 				exporter = NULL;

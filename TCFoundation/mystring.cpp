@@ -522,6 +522,39 @@ wchar_t** componentsSeparatedByString(const wchar_t* string,
 	return components;
 }
 
+// Splits string at every occurrence of separator into result (cleared first).
+// Empty components are kept, so "a::b" gives "a", "" and "b". An empty string
+// gives no components; an empty separator gives the whole string.
+void componentsSeparatedByString(
+	std::vector<std::string>& result,
+	const std::string& string,
+	const std::string& separator)
+{
+	result.clear();
+	if (string.empty())
+	{
+		return;
+	}
+	if (separator.empty())
+	{
+		result.push_back(string);
+		return;
+	}
+	size_t start = 0;
+	for (;;)
+	{
+		size_t end = string.find(separator, start);
+
+		if (end == std::string::npos)
+		{
+			result.push_back(string.substr(start));
+			break;
+		}
+		result.push_back(string.substr(start, end - start));
+		start = end + separator.size();
+	}
+}
+
 char* componentsJoinedByString(char** array, size_t count, const char* separator)
 {
 	size_t length = 0;
@@ -2744,22 +2777,28 @@ ucstring ftoucstr(double value, int precision /*= 6*/)
 #endif // TC_NO_UNICODE
 }
 
-std::string ftostr(double value, int precision /*= 6*/)
+// With useG, the value is formatted with %.<precision>g (precision significant
+// digits, exponent for very large or small values, no trailing zeros);
+// otherwise with %.<precision>f and trailing zeros removed.
+std::string ftostr(double value, int precision /*= 6*/, bool useG /*= false*/)
 {
 	char buf[128];
 	char format[128];
 	size_t len;
 
-	snprintf(format, sizeof(format), "%%.%df", precision);
+	snprintf(format, sizeof(format), useG ? "%%.%dg" : "%%.%df", precision);
 	snprintf(buf, sizeof(buf), format, value);
-	len = strlen(buf);
-	while (len > 0 && buf[len - 1] == '0')
+	if (!useG)
 	{
-		buf[--len] = 0;
-	}
-	if (len > 0 && buf[len - 1] == '.')
-	{
-		buf[--len] = 0;
+		len = strlen(buf);
+		while (len > 0 && buf[len - 1] == '0')
+		{
+			buf[--len] = 0;
+		}
+		if (len > 0 && buf[len - 1] == '.')
+		{
+			buf[--len] = 0;
+		}
 	}
 	if (strcmp(buf, "-0") == 0)
 	{

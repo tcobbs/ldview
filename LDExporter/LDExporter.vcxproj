@@ -242,6 +242,7 @@
     <ClCompile Include="LD3dsExporter.cpp" />
     <ClCompile Include="LDExporter.cpp" />
     <ClCompile Include="LDExporterSetting.cpp" />
+    <ClCompile Include="LDEyesightExporter.cpp" />
     <ClCompile Include="LDPovExporter.cpp" />
     <ClCompile Include="LDStlExporter.cpp" />
   </ItemGroup>
@@ -249,6 +250,7 @@
     <ClInclude Include="LD3dsExporter.h" />
     <ClInclude Include="LDExporter.h" />
     <ClInclude Include="LDExporterSetting.h" />
+    <ClInclude Include="LDEyesightExporter.h" />
     <ClInclude Include="LDPovExporter.h" />
     <ClInclude Include="LDStlExporter.h" />
   </ItemGroup>

@@ -102,10 +102,9 @@ class LDrawModelViewer: public TCAlertSender
 			ETStl,
 #ifdef EXPORT_3DS
 			ET3ds,
-			ETLast = ET3ds
-#else // EXPORT_3DS
-			ETLast = ETStl
 #endif // EXPORT_3DS
+			ETEyesight,
+			ETLast = ETEyesight
 		};
 #ifdef WIN32
 #pragma warning(push)
