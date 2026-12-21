@@ -195,22 +195,22 @@ ucstring LDEyesightExporter::getTypeDescription(void) const
 void LDEyesightExporter::loadSettings(void)
 {
 	LDExporter::loadSettings();
-	m_executable = pathForKey("Executable", "", false);
-	m_imageWidth = longForKey("ImageWidth", 1280, false);
-	m_imageHeight = longForKey("ImageHeight", 0, false);
-	m_samples = longForKey("Samples", 256, false);
-	m_environment = longForKey("Environment", 0, false);
-	m_background = longForKey("Background", BackgroundWhite, false);
-	m_groundShadow = boolForKey("GroundShadow", true, false);
-	m_studLogo = longForKey("StudLogo", 4, false);
-	m_environmentBrightness = longForKey("EnvironmentBrightness", 100, false);
-	m_modelLights = longForKey("ModelLights", 100, false);
-	m_lightBeams = longForKey("LightBeams", 0, false);
-	m_device = longForKey("Device", 0, false);
-	char *extraArguments = stringForKey("ExtraArguments", "", false);
+	m_executable = pathForKey("Executable", "");
+	m_imageWidth = longForKey("ImageWidth", 1280);
+	m_imageHeight = longForKey("ImageHeight", 0);
+	m_samples = longForKey("Samples", 256);
+	m_environment = longForKey("Environment", 0);
+	m_background = longForKey("Background", BackgroundWhite);
+	m_groundShadow = boolForKey("GroundShadow", true);
+	m_studLogo = longForKey("StudLogo", 4);
+	m_environmentBrightness = longForKey("EnvironmentBrightness", 100);
+	m_modelLights = longForKey("ModelLights", 100);
+	m_lightBeams = longForKey("LightBeams", 0);
+	m_device = longForKey("Device", 0);
+	char *extraArguments = stringForKey("ExtraArguments", "");
 	m_extraArguments = extraArguments != NULL ? extraArguments : "";
 	delete[] extraArguments;
-	m_openImage = boolForKey("OpenImage", true, false);
+	m_openImage = boolForKey("OpenImage", true);
 	if (m_environment < 0 || m_environment >= s_environmentCount)
 	{
 		m_environment = 0;
