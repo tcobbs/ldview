@@ -173,7 +173,8 @@ static std::string numberString(double value)
 }
 
 LDEyesightExporter::LDEyesightExporter(void)
-	: LDExporter("EyesightExporter/")
+	: LDExporter("EyesightExporter/"),
+	m_windowClosed(false)
 {
 	loadSettings();
 }
@@ -195,22 +196,23 @@ ucstring LDEyesightExporter::getTypeDescription(void) const
 void LDEyesightExporter::loadSettings(void)
 {
 	LDExporter::loadSettings();
-	m_executable = pathForKey("Executable", "", false);
-	m_imageWidth = longForKey("ImageWidth", 1280, false);
-	m_imageHeight = longForKey("ImageHeight", 0, false);
-	m_samples = longForKey("Samples", 256, false);
-	m_environment = longForKey("Environment", 0, false);
-	m_background = longForKey("Background", BackgroundWhite, false);
-	m_groundShadow = boolForKey("GroundShadow", true, false);
-	m_studLogo = longForKey("StudLogo", 4, false);
-	m_environmentBrightness = longForKey("EnvironmentBrightness", 100, false);
-	m_modelLights = longForKey("ModelLights", 100, false);
-	m_lightBeams = longForKey("LightBeams", 0, false);
-	m_device = longForKey("Device", 0, false);
-	char *extraArguments = stringForKey("ExtraArguments", "", false);
+	m_executable = pathForKey("Executable", "");
+	m_imageWidth = longForKey("ImageWidth", 1280);
+	m_imageHeight = longForKey("ImageHeight", 0);
+	m_samples = longForKey("Samples", 256);
+	m_environment = longForKey("Environment", 0);
+	m_background = longForKey("Background", BackgroundWhite);
+	m_groundShadow = boolForKey("GroundShadow", true);
+	m_studLogo = longForKey("StudLogo", 4);
+	m_environmentBrightness = longForKey("EnvironmentBrightness", 100);
+	m_modelLights = longForKey("ModelLights", 100);
+	m_lightBeams = longForKey("LightBeams", 0);
+	m_device = longForKey("Device", 0);
+	char *extraArguments = stringForKey("ExtraArguments", "");
 	m_extraArguments = extraArguments != NULL ? extraArguments : "";
 	delete[] extraArguments;
-	m_openImage = boolForKey("OpenImage", true, false);
+	m_openImage = boolForKey("OpenImage", true);
+	m_renderInBackground = boolForKey("RenderInBackground", false);
 	if (m_environment < 0 || m_environment >= s_environmentCount)
 	{
 		m_environment = 0;
@@ -267,6 +269,9 @@ void LDEyesightExporter::initSettings(void) const
 		setting.selectOption(m_device);
 		setting.setTooltip("EyesightDeviceTT");
 	}
+	addSetting(pGroup, LDExporterSetting(ls(_UC("EyesightRenderInBackground")),
+		m_renderInBackground, udKey("RenderInBackground").c_str()));
+	m_settings.back().setTooltip("EyesightRenderInBackgroundTT");
 	addSetting(pGroup, LDExporterSetting(ls(_UC("EyesightExtraArguments")),
 		ucstring().c_str(), udKey("ExtraArguments").c_str()));
 	{
@@ -510,8 +515,18 @@ bool LDEyesightExporter::buildArguments(
 	}
 	getImageSize(width, height);
 	arguments.push_back(executable);
-	arguments.push_back("--background");
-	arguments.push_back("--sample-progress");
+	if (m_renderInBackground)
+	{
+		// No eyesight-ng window; "Sample N/M" lines show the progress.
+		arguments.push_back("--background");
+		arguments.push_back("--sample-progress");
+	}
+	else
+	{
+		// eyesight-ng shows the render live in its own window, which closes
+		// when the image is saved. It prints no sample progress then.
+		arguments.push_back("--autoexit");
+	}
 	arguments.push_back("--ldrawfile");
 	arguments.push_back(pTopModel->getFilename());
 	if (LDLModel::lDrawDir() != NULL && LDLModel::lDrawDir()[0])
@@ -634,6 +649,13 @@ void LDEyesightExporter::handleOutput(
 		}
 		else
 		{
+			// The user closed eyesight-ng's window: a cancel, not an error,
+			// although eyesight-ng then exits with 1.
+			if (line.find("Viewer window closed while rendering") !=
+				std::string::npos)
+			{
+				m_windowClosed = true;
+			}
 			lastLines += line;
 			lastLines += "\n";
 			if (lastLines.size() > 2000)
@@ -790,7 +812,7 @@ int LDEyesightExporter::runRenderer(const std::vector<std::string> &arguments)
 	CloseHandle(processInfo.hProcess);
 	CloseHandle(processInfo.hThread);
 	CloseHandle(readPipe);
-	if (aborted)
+	if (aborted || m_windowClosed)
 	{
 		return 1;
 	}
@@ -901,7 +923,7 @@ int LDEyesightExporter::runRenderer(const std::vector<std::string> &arguments)
 	while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
 	{
 	}
-	if (aborted)
+	if (aborted || m_windowClosed)
 	{
 		return 1;
 	}
@@ -954,6 +976,7 @@ int LDEyesightExporter::doExport(LDLModel *pTopModel)
 
 	loadSettings();
 	m_errorMessage.clear();
+	m_windowClosed = false;
 	if (pTopModel == NULL || !buildArguments(pTopModel, arguments))
 	{
 		return 1;
