@@ -49,6 +49,7 @@ protected:
 	std::string m_extraArguments;
 	bool m_openImage;
 	bool m_renderInBackground;
+	bool m_windowClosed;
 };
 
 #endif // __LDEYESIGHTEXPORTER_H__

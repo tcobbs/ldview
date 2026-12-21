@@ -173,7 +173,8 @@ static std::string numberString(double value)
 }
 
 LDEyesightExporter::LDEyesightExporter(void)
-	: LDExporter("EyesightExporter/")
+	: LDExporter("EyesightExporter/"),
+	m_windowClosed(false)
 {
 	loadSettings();
 }
@@ -648,6 +649,13 @@ void LDEyesightExporter::handleOutput(
 		}
 		else
 		{
+			// The user closed eyesight-ng's window: a cancel, not an error,
+			// although eyesight-ng then exits with 1.
+			if (line.find("Viewer window closed while rendering") !=
+				std::string::npos)
+			{
+				m_windowClosed = true;
+			}
 			lastLines += line;
 			lastLines += "\n";
 			if (lastLines.size() > 2000)
@@ -804,7 +812,7 @@ int LDEyesightExporter::runRenderer(const std::vector<std::string> &arguments)
 	CloseHandle(processInfo.hProcess);
 	CloseHandle(processInfo.hThread);
 	CloseHandle(readPipe);
-	if (aborted)
+	if (aborted || m_windowClosed)
 	{
 		return 1;
 	}
@@ -915,7 +923,7 @@ int LDEyesightExporter::runRenderer(const std::vector<std::string> &arguments)
 	while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
 	{
 	}
-	if (aborted)
+	if (aborted || m_windowClosed)
 	{
 		return 1;
 	}
@@ -968,6 +976,7 @@ int LDEyesightExporter::doExport(LDLModel *pTopModel)
 
 	loadSettings();
 	m_errorMessage.clear();
+	m_windowClosed = false;
 	if (pTopModel == NULL || !buildArguments(pTopModel, arguments))
 	{
 		return 1;
