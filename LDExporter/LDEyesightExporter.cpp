@@ -211,6 +211,7 @@ void LDEyesightExporter::loadSettings(void)
 	m_extraArguments = extraArguments != NULL ? extraArguments : "";
 	delete[] extraArguments;
 	m_openImage = boolForKey("OpenImage", true);
+	m_renderInBackground = boolForKey("RenderInBackground", false);
 	if (m_environment < 0 || m_environment >= s_environmentCount)
 	{
 		m_environment = 0;
@@ -267,6 +268,9 @@ void LDEyesightExporter::initSettings(void) const
 		setting.selectOption(m_device);
 		setting.setTooltip("EyesightDeviceTT");
 	}
+	addSetting(pGroup, LDExporterSetting(ls(_UC("EyesightRenderInBackground")),
+		m_renderInBackground, udKey("RenderInBackground").c_str()));
+	m_settings.back().setTooltip("EyesightRenderInBackgroundTT");
 	addSetting(pGroup, LDExporterSetting(ls(_UC("EyesightExtraArguments")),
 		ucstring().c_str(), udKey("ExtraArguments").c_str()));
 	{
@@ -510,8 +514,18 @@ bool LDEyesightExporter::buildArguments(
 	}
 	getImageSize(width, height);
 	arguments.push_back(executable);
-	arguments.push_back("--background");
-	arguments.push_back("--sample-progress");
+	if (m_renderInBackground)
+	{
+		// No eyesight-ng window; "Sample N/M" lines show the progress.
+		arguments.push_back("--background");
+		arguments.push_back("--sample-progress");
+	}
+	else
+	{
+		// eyesight-ng shows the render live in its own window, which closes
+		// when the image is saved. It prints no sample progress then.
+		arguments.push_back("--autoexit");
+	}
 	arguments.push_back("--ldrawfile");
 	arguments.push_back(pTopModel->getFilename());
 	if (LDLModel::lDrawDir() != NULL && LDLModel::lDrawDir()[0])
