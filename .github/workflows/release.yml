@@ -489,7 +489,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run:  gh release upload "${{ needs.prepare.outputs.tag }}" /github/home/packages/tmp/*/ldview*.apk
+        run:  gh release upload "${{ needs.prepare.outputs.tag }}" `find /github/home -name 'ldview*.apk'`
   build-mac:
     if: always()
     runs-on: macos-26
