@@ -147,6 +147,12 @@ LDPreferences::~LDPreferences(void)
 
 void LDPreferences::dealloc(void)
 {
+	// The model viewer doesn't retain its preferences, so make sure it isn't
+	// left with a dangling pointer to this object.
+	if (m_modelViewer != NULL && m_modelViewer->getPreferences() == this)
+	{
+		m_modelViewer->setPreferences(NULL);
+	}
 	TCObject::release(m_modelViewer);
 	TCObject::dealloc();
 }

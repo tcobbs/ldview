@@ -4152,7 +4152,10 @@ void LDrawModelViewer::findFileAlertCallback(LDLFindFileAlert *alert)
 			// to connect again for now, and let the user know that auto part
 			// updates have been disabled.
 
-			preferences->setCheckPartTracker(false, true);
+			if (preferences != NULL)
+			{
+				preferences->setCheckPartTracker(false, true);
+			}
 			flags.checkPartTracker = false;
 			TCAlertManager::sendAlert(alertClass(), this,
 				ls(_UC("PartCheckDisabled")));
@@ -4669,7 +4672,10 @@ bool LDrawModelViewer::mouseUp(int x, int y)
 		if (haveStandardLight())
 		{
 			mouseMoveLight(deltaX, deltaY);
-			preferences->setLightVector(lightVector, true);
+			if (preferences != NULL)
+			{
+				preferences->setLightVector(lightVector, true);
+			}
 			flags.showLight = false;
 			requestRedraw();
 		}
