@@ -202,6 +202,7 @@ bool LDSnapshotTaker::sm_consoleAlerts = true;
 
 LDSnapshotTaker::LDSnapshotTaker(void):
 m_modelViewer(NULL),
+m_prefs(NULL),
 m_imageType(ITPng),
 m_exportType(LDrawModelViewer::ETPov),
 m_trySaveAlpha(TCUserDefaults::boolForKey(SAVE_ALPHA_KEY, false, false)),
@@ -226,7 +227,8 @@ m_scaleFactor(1.0)
 }
 
 LDSnapshotTaker::LDSnapshotTaker(LDrawModelViewer *m_modelViewer):
-m_modelViewer(m_modelViewer),
+m_modelViewer(TCObject::retain(m_modelViewer)),
+m_prefs(NULL),
 m_imageType(ITPng),
 m_exportType(LDrawModelViewer::ETPov),
 m_trySaveAlpha(false),
@@ -248,6 +250,12 @@ m_croppedWidth(-1),
 m_croppedHeight(-1),
 m_scaleFactor(1.0f)
 {
+	if (m_modelViewer != NULL && m_modelViewer->getPreferences() == NULL)
+	{
+		m_prefs = new LDPreferences(m_modelViewer);
+		m_prefs->loadSettings();
+		m_prefs->applySettings();
+	}
 }
 
 LDSnapshotTaker::~LDSnapshotTaker(void)
@@ -256,6 +264,8 @@ LDSnapshotTaker::~LDSnapshotTaker(void)
 
 void LDSnapshotTaker::commandLineChanged(void)
 {
+	TCObject::release(m_prefs);
+	m_prefs = NULL;
 	TCObject::release(m_modelViewer);
 	m_modelViewer = NULL;
 	m_trySaveAlpha = TCUserDefaults::boolForKey(SAVE_ALPHA_KEY, false, false);
@@ -273,10 +283,8 @@ int LDSnapshotTaker::getFBOSize(void) const
 
 void LDSnapshotTaker::dealloc(void)
 {
-	if (m_fromCommandLine)
-	{
-		TCObject::release(m_modelViewer);
-	}
+	TCObject::release(m_prefs);
+	TCObject::release(m_modelViewer);
 	TCObject::dealloc();
 }
 
@@ -560,10 +568,19 @@ void LDSnapshotTaker::updateModelFilename(const char *modelFilename)
 			// because commandLineChanged gets called before the CameraGlobe
 			// setting has been updated, and LDPreferences is what parses that
 			// setting.
-			LDPreferences *prefs = new LDPreferences(m_modelViewer);
+			LDPreferences *prefs = m_modelViewer->getPreferences();
+			if (m_prefs != NULL && prefs != m_prefs)
+			{
+				TCObject::release(m_prefs);
+				m_prefs = NULL;
+			}
+			if (prefs == NULL)
+			{
+				m_prefs = new LDPreferences(m_modelViewer);
+				prefs = m_prefs;
+			}
 			prefs->loadSettings();
 			prefs->applySettings();
-			prefs->release();
 			TCFloat fov = m_modelViewer->getFov();
 			// Force view setup.
 			m_modelViewer->setFov(fov + 1.0f);
@@ -1610,7 +1627,6 @@ void LDSnapshotTaker::initModelViewer(void)
 {
 	if (!m_modelViewer)
 	{
-		LDPreferences *prefs;
 		if (!hasRenderSize())
 		{
 			getViewportSize(m_width, m_height);
@@ -1619,10 +1635,12 @@ void LDSnapshotTaker::initModelViewer(void)
 		m_modelViewer->setFilename(m_modelFilename.c_str());
 		m_modelViewer->setNoUI(true);
 		m_modelFilename = "";
-		prefs = new LDPreferences(m_modelViewer);
-		prefs->loadSettings();
-		prefs->applySettings();
-		prefs->release();
+		if (m_prefs == NULL)
+		{
+			m_prefs = new LDPreferences(m_modelViewer);
+		}
+		m_prefs->loadSettings();
+		m_prefs->applySettings();
 		m_modelViewer->setViewMode(LDrawModelViewer::VMExamine);
 	}
 }
