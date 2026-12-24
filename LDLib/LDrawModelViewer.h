@@ -581,6 +581,7 @@ class LDrawModelViewer: public TCAlertSender
 			// Don't retain; it retains us.
 			preferences = value;
 		}
+		LDPreferences *getPreferences(void) { return preferences; }
 		virtual LDPartsList *getPartsList(void);
 		LDViewPoint *saveViewPoint(void) const;
 		void restoreViewPoint(const LDViewPoint *viewPoint);

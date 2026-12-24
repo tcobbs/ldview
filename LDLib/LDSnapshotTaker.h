@@ -117,6 +117,7 @@ protected:
 		void* userData);
 
 	LDrawModelViewer *m_modelViewer;
+	LDPreferences *m_prefs;
 	ImageType m_imageType;
 	LDrawModelViewer::ExportType m_exportType;
 	std::string m_productVersion;
